@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Fix & Go - Professional Home Cleaning Services</title>
+    <!-- Google Fonts: Plus Jakarta Sans & Outfit -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&family=Outfit:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <!-- Remix Icon CDN -->
+    <link href="https://cdn.jsdelivr.net/npm/remixicon@4.2.0/fonts/remixicon.css" rel="stylesheet"/>
+    <!-- Stylesheet -->
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+    <!-- Header Navbar -->
+    <nav class="navbar">
+        <a href="index.html" class="logo-container">
+            <div class="logo-icon">
+                <i class="ri-sparkling-fill"></i>
+            </div>
+            <span class="logo-text">Fix & Go</span>
+        </a>
+        <ul class="nav-links" id="navbar-links">
+            <!-- Populated dynamically by app.js -->
+        </ul>
+    </nav>
+
+    <div class="container animate-fade-in">
+        
+        <!-- Hero Section -->
+        <section class="hero">
+            <div class="hero-content">
+                <h1>Sparkling Clean Homes, <span>Done Instantly.</span></h1>
+                <p>Enjoy pristine cleanliness with Fix & Go. We connect you with certified local cleaning experts to deep clean your house, kitchen, bedroom, or sofas in a few simple taps.</p>
+                <div style="display: flex; gap: 1rem;">
+                    <a href="book.html" class="btn btn-primary">Book a Service Now</a>
+                    <a href="#services-section" class="btn btn-secondary">Explore Services</a>
+                </div>
+            </div>
+            <div class="hero-image-container">
+                <div class="hero-image-bg"></div>
+                <img class="hero-img" src="https://images.unsplash.com/photo-1581578731548-c64695cc6952?q=80&w=600&auto=format&fit=crop" alt="Cleaning Service">
+            </div>
+        </section>
+
+        <!-- Why Choose Us / Features -->
+        <section style="margin: 5rem 0;">
+            <h2 style="font-family: 'Outfit'; font-size: 2.2rem; text-align: center; margin-bottom: 3rem;">Why Choose <span>Fix & Go</span>?</h2>
+            
+            <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 2rem;">
+                <div class="card" style="text-align: center;">
+                    <div style="background: rgba(13, 148, 136, 0.1); width: 60px; height: 60px; border-radius: 50%; display: flex; align-items: center; justify-content: center; color: var(--primary); font-size: 1.8rem; margin: 0 auto 1.5rem;">
+                        <i class="ri-shield-user-line"></i>
+                    </div>
+                    <h3 style="font-family: 'Outfit'; font-size: 1.3rem; margin-bottom: 0.75rem;">Verified Cleaners</h3>
+                    <p style="color: var(--text-muted); font-size: 0.95rem;">Every cleaner is background-checked, vetted, and goes through intensive training to ensure security and premium results.</p>
+                </div>
+
+                <div class="card" style="text-align: center;">
+                    <div style="background: rgba(6, 182, 212, 0.1); width: 60px; height: 60px; border-radius: 50%; display: flex; align-items: center; justify-content: center; color: var(--accent-info); font-size: 1.8rem; margin: 0 auto 1.5rem;">
+                        <i class="ri-flashlight-line"></i>
+                    </div>
+                    <h3 style="font-family: 'Outfit'; font-size: 1.3rem; margin-bottom: 0.75rem;">Fast Booking</h3>
+                    <p style="color: var(--text-muted); font-size: 0.95rem;">No back-and-forth messages. Choose your package, pick a time slot, specify address, and check out instantly via API Key.</p>
+                </div>
+
+                <div class="card" style="text-align: center;">
+                    <div style="background: rgba(16, 185, 129, 0.1); width: 60px; height: 60px; border-radius: 50%; display: flex; align-items: center; justify-content: center; color: var(--accent-success); font-size: 1.8rem; margin: 0 auto 1.5rem;">
+                        <i class="ri-service-line"></i>
+                    </div>
+                    <h3 style="font-family: 'Outfit'; font-size: 1.3rem; margin-bottom: 0.75rem;">Transparent Pricing</h3>
+                    <p style="color: var(--text-muted); font-size: 0.95rem;">No hidden fees. Flat rates calculated by hourly services and package inclusions. You see exactly what you pay.</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- Services Section -->
+        <section id="services-section" style="margin: 5rem 0;">
+            <div style="display: flex; justify-content: space-between; align-items: flex-end; margin-bottom: 2.5rem; flex-wrap: wrap; gap: 1rem;">
+                <div>
+                    <h2 style="font-family: 'Outfit'; font-size: 2.2rem;">Our Cleaning <span>Packages</span></h2>
+                    <p style="color: var(--text-muted); margin-top: 0.25rem;">Choose from our flat-rate services optimized for your household needs</p>
+                </div>
+                <div style="display: flex; gap: 0.5rem; width: 100%; max-width: 320px;">
+                    <input type="text" id="search-services" class="form-control" placeholder="Search packages..." style="padding: 0.6rem 1rem;">
+                </div>
+            </div>
+
+            <!-- Dynamically Loaded Services Grid -->
+            <div id="services-grid" class="grid-services">
+                <div style="grid-column: 1 / -1; text-align: center; padding: 3rem; color: var(--text-muted);">
+                    <i class="ri-loader-4-line ri-spin" style="font-size: 2.5rem; display: block; margin-bottom: 0.5rem;"></i>
+                    Loading services catalog...
+                </div>
+            </div>
+        </section>
+
+    </div> <!-- End Container -->
+
+    <footer style="margin-top: auto; padding: 3rem 2rem; border-top: 1px solid var(--border-color); background: rgba(15, 23, 42, 0.4); text-align: center;">
+        <p style="color: var(--text-muted); font-size: 0.9rem;">
+            &copy; 2026 Fix & Go. All rights reserved. &bull; Powered by PHP Native Backend API &amp; Custom API Keys.
+        </p>
+    </footer>
+
+    <!-- App JavaScript Controller -->
+    <script src="js/app.js"></script>
+    <script>
+        async function loadServicesGrid(query = '') {
+            const grid = document.getElementById('services-grid');
+            if (!grid) return;
+
+            const services = await fetchServices(query);
+            
+            if (services.length === 0) {
+                grid.innerHTML = `
+                    <div style="grid-column: 1 / -1; text-align: center; padding: 4rem 1rem; color: var(--text-muted);">
+                        <i class="ri-search-eye-line" style="font-size: 3rem; display: block; margin-bottom: 0.75rem;"></i>
+                        No services match your search query. Try another keyword.
+                    </div>
+                `;
+                return;
+            }
+
+            grid.innerHTML = services.map(service => {
+                const imgUrl = service.image_url || 'https://images.unsplash.com/photo-1581578731548-c64695cc6952?q=80&w=300&auto=format&fit=crop';
+                return `
+                    <div class="card service-card">
+                        <div class="service-img-wrap">
+                            <img class="service-img" src="${imgUrl}" alt="${service.name}">
+                        </div>
+                        <div class="service-info">
+                            <h3 class="service-title">${service.name}</h3>
+                            <p class="service-desc">${service.description}</p>
+                            <div class="service-footer">
+                                <span class="service-price">Rp ${parseInt(service.price).toLocaleString('id-ID')}</span>
+                                <span class="service-duration"><i class="ri-time-line"></i> ${service.duration}</span>
+                            </div>
+                            <a href="book.html?service_id=${service.id}" class="btn btn-primary" style="margin-top: 1.25rem; width: 100%;">
+                                <i class="ri-calendar-event-line"></i> Book This Package
+                            </a>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        // Initialize grid list on load
+        document.addEventListener('DOMContentLoaded', () => {
+            loadServicesGrid();
+
+            // Search event handler (debounce search)
+            let searchTimeout;
+            const searchInput = document.getElementById('search-services');
+            if (searchInput) {
+                searchInput.addEventListener('input', (e) => {
+                    clearTimeout(searchTimeout);
+                    searchTimeout = setTimeout(() => {
+                        loadServicesGrid(e.target.value);
+                    }, 400);
+                });
+            }
+        });
+    </script>
+</body>
+</html>

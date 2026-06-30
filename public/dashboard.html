@@ -1,0 +1,219 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Fix & Go - Customer Dashboard</title>
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&family=Outfit:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/remixicon@4.2.0/fonts/remixicon.css" rel="stylesheet"/>
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+    <!-- Header Navbar -->
+    <nav class="navbar">
+        <a href="index.html" class="logo-container">
+            <div class="logo-icon">
+                <i class="ri-sparkling-fill"></i>
+            </div>
+            <span class="logo-text">Fix & Go</span>
+        </a>
+        <ul class="nav-links" id="navbar-links">
+            <!-- Populated dynamically -->
+        </ul>
+    </nav>
+
+    <div class="container animate-fade-in">
+        
+        <!-- Welcome Header -->
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 2rem; flex-wrap: wrap; gap: 1rem;">
+            <div>
+                <h1 style="font-family: 'Outfit'; font-size: 2rem;" id="welcome-message">My Dashboard</h1>
+                <p style="color: var(--text-muted);">Manage your active cleanings schedule and booking history</p>
+            </div>
+            <a href="book.html" class="btn btn-primary">
+                <i class="ri-add-line"></i> Book New Service
+            </a>
+        </div>
+
+        <!-- API Key Showcase Card for Assessment Evaluation -->
+        <div class="card" style="margin-bottom: 2rem; background: linear-gradient(135deg, rgba(13, 148, 136, 0.1) 0%, rgba(6, 182, 212, 0.05) 100%);">
+            <div style="display: flex; align-items: center; gap: 0.75rem; margin-bottom: 0.75rem;">
+                <i class="ri-key-2-line" style="color: var(--primary); font-size: 1.3rem;"></i>
+                <h3 style="font-family: 'Outfit'; font-size: 1.1rem; font-weight: 700;">Academic Grading Info (API Key Auth)</h3>
+            </div>
+            <p style="color: var(--text-muted); font-size: 0.85rem; margin-bottom: 1rem; max-width: 800px;">
+                This application uses an API Key for stateless customer-backend requests. The header <code>X-API-KEY</code> must accompany all requests made to <code>/api/bookings.php</code>.
+            </p>
+            <div style="display: flex; align-items: center; gap: 1rem; flex-wrap: wrap;">
+                <div style="flex: 1; min-width: 250px; background: rgba(0,0,0,0.3); padding: 0.75rem 1rem; border-radius: 8px; border: 1px solid var(--border-color); font-family: monospace; font-size: 0.9rem; color: #2dd4bf; word-break: break-all;" id="api-key-display">
+                    api_key_loading...
+                </div>
+                <button class="btn btn-secondary btn-sm" onclick="copyApiKey()" style="padding: 0.75rem 1.25rem;">
+                    <i class="ri-file-copy-line"></i> Copy Key
+                </button>
+            </div>
+        </div>
+
+        <!-- Bookings Section -->
+        <div class="card" style="min-height: 250px;">
+            <h2 style="font-family: 'Outfit'; font-size: 1.35rem; margin-bottom: 1.5rem; display: flex; align-items: center; gap: 0.5rem;">
+                <i class="ri-calendar-check-line" style="color: var(--primary);"></i>
+                My Cleaning Schedule
+            </h2>
+
+            <div id="bookings-container">
+                <div style="text-align: center; padding: 3rem 0; color: var(--text-muted);">
+                    <i class="ri-loader-4-line ri-spin" style="font-size: 2rem; display: block; margin-bottom: 0.5rem;"></i>
+                    Loading your schedule...
+                </div>
+            </div>
+        </div>
+
+    </div> <!-- End Container -->
+
+    <footer style="margin-top: auto; padding: 3rem 2rem; border-top: 1px solid var(--border-color); background: rgba(15, 23, 42, 0.4); text-align: center;">
+        <p style="color: var(--text-muted); font-size: 0.9rem;">
+            &copy; 2026 Fix & Go. All rights reserved. &bull; Powered by PHP Native Backend API.
+        </p>
+    </footer>
+
+    <!-- Script imports -->
+    <script src="js/app.js"></script>
+    <script>
+        // Restrict page to authenticated customers
+        checkAuthentication();
+
+        const user = getLoggedInUser();
+
+        // Welcome Header & Key display
+        if (user) {
+            document.getElementById('welcome-message').innerText = `Hello, ${user.name}!`;
+            document.getElementById('api-key-display').innerText = user.api_key || 'No key generated';
+        }
+
+        function copyApiKey() {
+            const text = document.getElementById('api-key-display').innerText;
+            navigator.clipboard.writeText(text).then(() => {
+                alert('API Key copied to clipboard! You can use this for testing with Postman or Curl.');
+            }).catch(err => {
+                console.error('Failed to copy text: ', err);
+            });
+        }
+
+        async function handleCancel(bookingId) {
+            if (confirm('Are you sure you want to cancel this booking service?')) {
+                const success = await cancelBooking(bookingId);
+                if (success) {
+                    alert('Booking cancelled successfully.');
+                    loadBookingsList();
+                }
+            }
+        }
+
+        async function handleDeleteRecord(bookingId) {
+            if (confirm('Remove this cancelled/completed booking from your history?')) {
+                const success = await deleteBookingRecord(bookingId);
+                if (success) {
+                    alert('Booking removed from history.');
+                    loadBookingsList();
+                }
+            }
+        }
+
+        async function loadBookingsList() {
+            const container = document.getElementById('bookings-container');
+            const bookings = await fetchUserBookings();
+
+            if (bookings.length === 0) {
+                container.innerHTML = `
+                    <div style="text-align: center; padding: 4rem 1rem; color: var(--text-muted);">
+                        <i class="ri-calendar-line" style="font-size: 3rem; display: block; margin-bottom: 0.75rem; color: var(--text-muted);"></i>
+                        <h4 style="font-size: 1.1rem; color: white; margin-bottom: 0.5rem;">No Bookings Scheduled Yet</h4>
+                        <p style="font-size: 0.9rem; margin-bottom: 1.5rem;">Book your first home cleaning service and sit back while we do the work.</p>
+                        <a href="book.html" class="btn btn-primary">Book Cleaning Now</a>
+                    </div>
+                `;
+                return;
+            }
+
+            container.innerHTML = `
+                <div class="table-responsive">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Booking ID</th>
+                                <th>Service Package</th>
+                                <th>Date & Time</th>
+                                <th>Address</th>
+                                <th>Price</th>
+                                <th>Status</th>
+                                <th style="text-align: right; width: 180px;">Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            ${bookings.map(b => {
+                                const formattedPrice = parseInt(b.total_price).toLocaleString('id-ID');
+                                const bookingDate = new Date(b.booking_date).toLocaleDateString('en-US', { day: '2-digit', month: 'short', year: 'numeric' });
+                                
+                                // Action buttons conditional UI
+                                let actionHtml = '';
+                                if (b.status === 'pending' || b.status === 'confirmed') {
+                                    actionHtml = `
+                                        <button class="btn btn-danger btn-sm" onclick="handleCancel(${b.id})" style="padding: 0.4rem 0.8rem; font-size: 0.8rem;">
+                                            <i class="ri-close-circle-line"></i> Cancel
+                                        </button>
+                                    `;
+                                } else if (b.status === 'cancelled' || b.status === 'completed') {
+                                    actionHtml = `
+                                        <button class="btn btn-secondary btn-sm" onclick="handleDeleteRecord(${b.id})" style="padding: 0.4rem 0.8rem; font-size: 0.8rem; border-color: rgba(239, 68, 68, 0.2); color: #f87171;">
+                                            <i class="ri-delete-bin-7-line"></i> Delete
+                                        </button>
+                                    `;
+                                }
+
+                                return `
+                                    <tr>
+                                        <td>#FXG-${String(b.id).padStart(4, '0')}</td>
+                                        <td style="font-weight: 600;">
+                                            <div style="display: flex; align-items: center; gap: 0.75rem;">
+                                                <div style="font-size: 0.95rem; color: white;">${b.service_name}</div>
+                                            </div>
+                                        </td>
+                                        <td>
+                                            <div style="font-size: 0.85rem; display: flex; flex-direction: column;">
+                                                <span style="color: white; font-weight: 500;"><i class="ri-calendar-line" style="font-size: 0.75rem;"></i> ${bookingDate}</span>
+                                                <span style="color: var(--text-muted);"><i class="ri-time-line" style="font-size: 0.75rem;"></i> ${b.booking_time}</span>
+                                            </div>
+                                        </td>
+                                        <td>
+                                            <div style="font-size: 0.85rem; max-width: 220px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;" title="${b.address}">
+                                                ${b.address}
+                                            </div>
+                                            ${b.notes ? `<div style="font-size: 0.75rem; color: var(--accent-info); font-style: italic;">Note: ${b.notes}</div>` : ''}
+                                        </td>
+                                        <td style="font-weight: 600; font-family: 'Outfit'; color: #2dd4bf;">Rp ${formattedPrice}</td>
+                                        <td>
+                                            <span class="badge badge-${b.status}">${b.status}</span>
+                                        </td>
+                                        <td style="text-align: right;">
+                                            ${actionHtml}
+                                        </td>
+                                    </tr>
+                                `;
+                            }).join('')}
+                        </tbody>
+                    </table>
+                </div>
+            `;
+        }
+
+        document.addEventListener('DOMContentLoaded', () => {
+            loadBookingsList();
+        });
+    </script>
+</body>
+</html>
